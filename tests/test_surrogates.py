@@ -26,6 +26,16 @@ def load(name):
     return np.loadtxt(DATA / name, delimiter=",", ndmin=2)
 
 
+def matlab_fpr_to_pairs(fpr_matlab, n_nodes, n_links):
+    """Convert the FPR of the MATLAB code, 2 FP / (2 n_0 + M), to the per-pair rate FP / n_0.
+
+    The MATLAB TPR_FPR.m counts the whole M x M matrix (each pair twice, plus M diagonal
+    true negatives); tpr_fpr counts each pair once. TPR is the same in both.
+    """
+    n0 = n_nodes * (n_nodes - 1) // 2 - n_links
+    return np.asarray(fpr_matlab) * (2 * n0 + n_nodes) / (2 * n0)
+
+
 @pytest.fixture(scope="module")
 def series():
     return load("in_mir_series.txt")[:, :5]
@@ -50,8 +60,11 @@ def test_fdr_bh(method, case):
 
 
 def test_tpr_fpr():
-    tpr, fpr = tpr_fpr(load("in_tpr_true.txt"), load("in_tpr_inferred.txt"))
-    np.testing.assert_allclose([tpr, fpr], load("ref_tpr_fpr.txt").ravel(), rtol=1e-12)
+    true = load("in_tpr_true.txt")
+    tpr, fpr = tpr_fpr(true, load("in_tpr_inferred.txt"))
+    ref_tpr, ref_fpr = load("ref_tpr_fpr.txt").ravel()  # MATLAB convention: whole matrix
+    n_links = int(true.sum()) // 2
+    np.testing.assert_allclose([tpr, fpr], [ref_tpr, matlab_fpr_to_pairs(ref_fpr, len(true), n_links)], rtol=1e-12)
 
 
 def test_mir_surrogate_test_matches_matlab(series):
@@ -67,7 +80,10 @@ def test_mir_surrogate_test_matches_matlab(series):
     for it in range(2):
         np.testing.assert_allclose(mir_overall[it], load(f"ref_surrogate_mir_overall_len{it + 1}.txt"), rtol=1e-10, atol=1e-12)
         np.testing.assert_array_equal(adjacency[it], load(f"ref_surrogate_adjacency_len{it + 1}.txt"))
-    np.testing.assert_allclose(tp_fp, load("ref_surrogate_tp_fp.txt"), rtol=1e-12)
+    ref_tp_fp = load("ref_surrogate_tp_fp.txt").copy()
+    true_network = load("in_surrogate_true_network.txt")
+    ref_tp_fp[:, 2] = matlab_fpr_to_pairs(ref_tp_fp[:, 2], len(true_network), int(true_network.sum()) // 2)
+    np.testing.assert_allclose(tp_fp, ref_tp_fp, rtol=1e-12)
 
 
 # --------------------------------------------------------------------------- surrogate properties

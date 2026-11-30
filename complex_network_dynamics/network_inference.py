@@ -608,14 +608,18 @@ def fdr_bh(pvals, q=0.05, method="pdep"):
 
 
 def tpr_fpr(true_adjacency, inferred_adjacency):
-  """True and false positive rates of an inferred network.
+  """True and false positive rates of an inferred (undirected) network.
 
-  The two matrices are compared entry by entry over the whole M x M matrix,
-  as in the thesis code (`TPR_FPR.m`): each link of a symmetric network is
-  counted twice, and the diagonal, which is 0 in both, adds M true negatives.
-  FPR is therefore slightly lower than the fraction of non-linked pairs
-  inferred as linked (2 FP / (2 n_0 + M) instead of FP / n_0, with n_0 the
-  number of non-linked pairs).
+  Every pair of nodes is counted once: only the upper triangle (i < j) of the
+  two symmetric matrices is used, so the diagonal and the mirror image of each
+  link do not enter. FPR is then the fraction of non-linked pairs that are
+  inferred as linked, FP / n_0, with n_0 the number of non-linked pairs.
+
+  The thesis code (`TPR_FPR.m`) loops over the whole M x M matrix instead. This
+  counts every pair twice and adds the M diagonal entries as true negatives, so
+  its FPR is 2 FP / (2 n_0 + M): slightly too low, noticeably so for small
+  networks (for the 8-node network with 3 false positives: 0.12 instead of
+  3/21 = 0.143). TPR and the cases with FPR = 0 are the same in both.
 
   Parameters
   ----------
@@ -648,14 +652,20 @@ def tpr_fpr(true_adjacency, inferred_adjacency):
     raise ValueError(
       f"The matrices have different shapes: {np.shape(true_adjacency)} and {np.shape(inferred_adjacency)}."
     )
-  A = np.asarray(true_adjacency) == 1
-  B = np.asarray(inferred_adjacency) == 1
-  A0 = np.asarray(true_adjacency) == 0
-  B0 = np.asarray(inferred_adjacency) == 0
+  true_adjacency = np.asarray(true_adjacency)
+  inferred_adjacency = np.asarray(inferred_adjacency)
+  if true_adjacency.ndim != 2 or true_adjacency.shape[0] != true_adjacency.shape[1]:
+    raise ValueError(f"The matrices must be square; got shape {true_adjacency.shape}.")
+  for name, matrix in (("true_adjacency", true_adjacency), ("inferred_adjacency", inferred_adjacency)):
+    if not np.array_equal(matrix, matrix.T):
+      raise ValueError(f"{name} must be symmetric (an undirected network); tpr_fpr counts each pair once.")
+  upper = np.triu_indices(true_adjacency.shape[0], k=1)  # each pair once, no diagonal
+  A = true_adjacency[upper] == 1
+  B = inferred_adjacency[upper] == 1
   tp = np.sum(B & A)
-  fp = np.sum(B & A0)
-  tn = np.sum(B0 & A0)
-  fn = np.sum(B0 & A)
+  fp = np.sum(B & ~A)
+  tn = np.sum(~B & ~A)
+  fn = np.sum(~B & A)
   tpr = tp / (tp + fn) if tp + fn > 0 else np.nan
   fpr = fp / (fp + tn) if fp + tn > 0 else np.nan
   return tpr, fpr

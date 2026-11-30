@@ -18,6 +18,16 @@ def load(name):
     return np.loadtxt(DATA / name, delimiter=",", ndmin=2)
 
 
+def matlab_fpr_to_pairs(fpr_matlab, n_nodes, n_links):
+    """Convert the FPR of the MATLAB code, 2 FP / (2 n_0 + M), to the per-pair rate FP / n_0.
+
+    The MATLAB TPR_FPR.m counts the whole M x M matrix (each pair twice, plus M diagonal
+    true negatives); tpr_fpr counts each pair once. TPR is the same in both.
+    """
+    n0 = n_nodes * (n_nodes - 1) // 2 - n_links
+    return np.asarray(fpr_matlab) * (2 * n0 + n_nodes) / (2 * n0)
+
+
 @pytest.fixture(scope="module")
 def series():
     return load("in_mir_series.txt")
@@ -46,9 +56,23 @@ def test_lagged_double_mir(series):
     [(1, "in_best_case_similarity.txt"), (2, "ref_mir_auto_Mir.txt")],  # case 2 is upper-triangular
 )
 def test_best_case_tpr_fpr(case, similarity):
-    roc, best, inferred = best_case_tpr_fpr(load(similarity), load("in_best_case_true.txt"))
-    np.testing.assert_allclose(roc, load(f"ref_best_case_roc_case{case}.txt"), rtol=1e-12, atol=1e-15)
-    np.testing.assert_allclose(best, load(f"ref_best_case_best_case{case}.txt"), rtol=1e-12, atol=1e-15)
+    true = load("in_best_case_true.txt")
+    roc, best, inferred = best_case_tpr_fpr(load(similarity), true)
+    n_links = int(true.sum()) // 2
+
+    def per_pair(table):  # columns: TPR, FPR, ROC distance, threshold; MATLAB counted the whole matrix
+        table = load_ref(table).copy()
+        table[:, 1] = matlab_fpr_to_pairs(table[:, 1], len(true), n_links)
+        table[:, 2] = np.hypot(table[:, 0] - 1, table[:, 1])
+        return table
+
+    load_ref = lambda name: load(name)
+    np.testing.assert_allclose(roc, per_pair(f"ref_best_case_roc_case{case}.txt"), rtol=1e-12, atol=1e-15)
+    # The best case is the set of thresholds with the smallest ROC distance. The per-pair FPR can
+    # change which thresholds tie (case 1: two thresholds are now equally far from (0, 1)), so
+    # it is rebuilt from the converted MATLAB ROC table rather than converted row by row.
+    ref_roc = per_pair(f"ref_best_case_roc_case{case}.txt")
+    np.testing.assert_allclose(best, ref_roc[np.isclose(ref_roc[:, 2], ref_roc[:, 2].min(), rtol=0, atol=1e-12)], rtol=1e-12, atol=1e-15)
     np.testing.assert_array_equal(inferred, inferred.T)
     assert set(np.unique(inferred[np.triu_indices(len(inferred), k=1)])) <= {0.0, 1.0}
 
