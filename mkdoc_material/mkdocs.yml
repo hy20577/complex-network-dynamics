@@ -42,9 +42,7 @@ theme:
 # Guides not yet reviewed: kept in docs/tutorials/ but left out of the site.
 # To publish one, delete its line here and uncomment its line in nav and in tutorials/index.md.
 exclude_docs: |
-  tutorials/05_frequency_phase_and_synchronisation.ipynb
   tutorials/06_correlation_and_mutual_information.ipynb
-  tutorials/07_apmsd_network_inference.ipynb
   tutorials/08_phase_and_amplitude_coupling.ipynb
 
 nav:
@@ -55,9 +53,9 @@ nav:
       - Network Types: tutorials/02_network_types.ipynb
       - "Discrete Maps: from One Map to a Network": tutorials/03_discrete_maps.ipynb
       - "Integrating ODEs: Euler, Runge-Kutta and Lyapunov Exponents": tutorials/04_integrating_odes.ipynb
-      # - Frequency, Phase and Synchronisation: tutorials/05_frequency_phase_and_synchronisation.ipynb # Hidden until reviewed
+      - Frequency, Phase and Synchronisation: tutorials/05_frequency_phase_and_synchronisation.ipynb
       # - Correlation and Mutual Information: tutorials/06_correlation_and_mutual_information.ipynb # Hidden until reviewed
-      # - Network Inference with MIR and APMSD: tutorials/07_apmsd_network_inference.ipynb # Hidden until reviewed
+      - Network Inference with MIR and APMSD: tutorials/07_apmsd_network_inference.ipynb
       # - Phase and Amplitude Coupling in APMSD: tutorials/08_phase_and_amplitude_coupling.ipynb # Hidden until reviewed
   - API Reference:
       - Datasets: api/datasets.md

@@ -25,12 +25,12 @@ The topics go from basic network theory to inferring networks from data.
 - **[Discrete Maps: from One Map to a Network](03_discrete_maps.ipynb)**: the logistic and circle maps, their bifurcation diagrams and Lyapunov exponents, and maps coupled on the 12- and 16-node networks.
 - **[Integrating ODEs: Euler, Runge-Kutta and Lyapunov Exponents](04_integrating_odes.ipynb)**: the Euler, RK4 and adaptive RK45 methods compared on the Lotka-Volterra and Lorenz systems, and Lorenz systems coupled on a network.
 
-<!-- Hidden until reviewed: ## Synchronisation -->
+## Synchronisation
 
-<!-- Hidden until reviewed: 5. **[Frequency, Phase and Synchronisation](05_frequency_phase_and_synchronisation.ipynb)**: amplitude, phase and frequency of a signal, the Fourier transform and the spectrogram, the analytic signal and the Hilbert transform, complete and phase synchronisation, and the measures of amplitude and phase order. -->
+- **[Frequency, Phase and Synchronisation](05_frequency_phase_and_synchronisation.ipynb)**: amplitude, phase and frequency of a signal, the Fourier transform and the spectrogram, the analytic signal and the Hilbert transform, complete and phase synchronisation, and the measures of amplitude and phase order.
 
-<!-- Hidden until reviewed: ## Network inference -->
+## Network inference
 
 <!-- Hidden until reviewed: 6. **[Correlation and Mutual Information](06_correlation_and_mutual_information.ipynb)**: Pearson correlation versus mutual information for detecting links. -->
-<!-- Hidden until reviewed: 7. **[Network Inference with MIR and APMSD](07_apmsd_network_inference.ipynb)**: the full method of the paper on its 4-node example, from the data to the parameter space and down-sampling. -->
+- **[Network Inference with MIR and APMSD](07_apmsd_network_inference.ipynb)**: the full method of the paper on its 4-node example, from the data to the parameter space and down-sampling.
 <!-- Hidden until reviewed: 8. **[Phase and Amplitude Coupling in APMSD](08_phase_and_amplitude_coupling.ipynb)**: a toy model whose links are carried by the phase, the amplitude or both, and where in the (pc<sub>1</sub>, pc<sub>2</sub>) plane APMSD detects each of them. -->
