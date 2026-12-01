@@ -17,7 +17,7 @@ The topics go from basic network theory to inferring networks from data.
 
 ## Network structure
 
-<!-- Hidden until reviewed: 1. **[Introduction to Network Theory](01_introduction_to_network_theory.ipynb)**: graphs, adjacency matrices and basic measures. -->
+- **[Introduction to Network Theory](01_introduction_to_network_theory.ipynb)**: graphs, adjacency matrices and basic measures.
 - **[Network Types](02_network_types.ipynb)**: random, small-world and scale-free networks and how they compare.
 
 ## Dynamical systems
